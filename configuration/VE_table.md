@@ -2,85 +2,69 @@
 title: Fuel (VE) table / map
 description: Configuration of the main fuel / VE table 
 published: true
-date: 2022-12-13T23:59:09.280Z
-tags: 
-editor: undefined
+date: 2026-12-12T11:35:27.786Z
+tags: fuel, fuel table, tuning, ve table
+editor: markdown
 dateCreated: 2020-06-18T00:47:09.502Z
 ---
 
-# Fuel (VE) table
+# Fuel (VE) Table
 
-The fuel or VE table is the primary method of controlling the amount of fuel that will be injected at each speed/load point. 
+## Overview
 
-![VE Table 1](/img/tuning/ve_table.png){.align-center width=450}
+From the **Tuning** menu in TunerStudio, select **VE Table**. The table sets the base fuel multiplier at each engine speed and load. Speeduino interpolates between the configured RPM and load points.
+
+![VE Table in TunerStudio](/img/tuning/ve_table.png){.align-center width=450}
 
 ## Configuration
-The fuel map is a 3D, interpolated table that uses RPM and fuel load to lookup the desired VE value. The fuel load axis is determined by whether you are using Speed Density (MAP kPa) or Alpha-N (TPS) for your fuel load (See [Engine_Constants](/en/configuration/Engine_Constants))
 
-The values in this table represent a percentage of the `Required Fuel` amount that will be injected when the engine is at a given speed/load point. 
+Set the primary load source under **Control Algorithm** in [Engine Constants](/en/configuration/Engine_Constants).
 
-### Options
-- **Multiply VE value by MAP ratio:** Enabling this option 'flattens' the fuel table by multiplying the value in the current speed/load point by the MAP value divided by either the Baro value (in kPa) or a fixed 100%. Using the `Baro` option adjusts fueling based on barometric reading, but for better results it's recommended to use the  [Barometric Correction](/en/configuration/Barometric_Correction) curve instead.
-  - You can tune with or without this option enabled, but it is generally recommended to be turned on as it will allow for simpler and more predictable tuning results. 
-  - For new tunes it is recommended to use the `Fixed` option
-  
-> **Warning:** Changing this value will require retuning of the fuel map!{.is-warning}
+| Load source | What the table uses |
+| --- | --- |
+| **MAP** (Speed Density) | Intake manifold absolute pressure in kPa. |
+| **TPS** (Alpha-N) | Throttle position in percent. |
+| **IMAP/EMAP** | Intake manifold absolute pressure divided by exhaust manifold absolute pressure, multiplied by 100. |
 
-- **Multiply by ratio of AFR to Target AFR:** This option is normally set to `No` for most setups. It allows basic closed loop feedback by adjusting the base fuel amount according to how far away from the target AFR the engine is currently running (in %). If the AFR/O2 Sensor type is set to `Disabled` then this setting will have no impact on the fuel calculation. 
-- **Multiply by ratio of stoich AFR to target AFR ('Incorporate AFR')**: By enabling this setting  AFR target is incorporated to pulsewidth calculation. This makes VE table a better representation of actual VE, without AFR targets greatly affecting numbers. After VE table has been tuned, one can adjust an area richer or leaner just from AFR target table, basically without need to touch VE table.
+The interpolated VE value scales **Required Fuel**. A value of 80 scales the base amount to 80% of Required Fuel. Speeduino then applies the configured multipliers and fuel corrections, and accounts for injector opening time when calculating the pulse width.
 
-> **Warning:** Changing this value will require retuning of the fuel map!{.is-warning}
+### Multiply VE value by MAP ratio
 
-## Secondary Fuel table
+- **Off** uses the VE value without an additional MAP multiplier.
+- **Fixed** multiplies the base fuel amount by MAP divided by 100 kPa.
+- **Baro** multiplies the base fuel amount by MAP divided by the barometric pressure reading.
 
-![Secondary Fuel table](/img/tuning/2nd_fuel_table.png){.align-center width=450}
+This multiplier applies independently of the table's load source. The [Barometric Correction](/en/configuration/Barometric_Correction) curve is a separate fuel correction.
 
-Speeduino also has the ability to use a secondary fuel table which allows for blended and switched mode fueling. There are 2 blended modes and 2 switched modes available.
+### Legacy AFR options
 
-Blended fuel modes work in conjunction with the primary fuel table to come up with a single, combined VE. Switched fuel modes are where either the primary or secondary fuel table is used, but not both at the same time. Which table is being used at any given time can be configured based on either an external input (Eg dash switch) or set via certain conditions. 
+- **Multiply by ratio of AFR to Target AFR** multiplies the base fuel amount by measured AFR divided by target AFR. It applies with a wideband O₂ sensor after the configured EGO startup delay.
+- **Multiply by ratio of stoich AFR/target AFR (incorporate AFR)** multiplies the base fuel amount by stoichiometric AFR divided by target AFR. This uses the commanded target even when EGO feedback is disabled.
 
+> Changing the MAP multiplier or either legacy AFR option changes the fuel calculation. Retune the VE table after changing one of these settings.
+{.is-warning}
 
-### Multiplied %
-This is a blended fuel mode (ie it uses both the primary and secondary fuel tables together) that allows for different load and RPM axis to be combined. Commonly this is used for having primary and secondary fuel tables with different load sources (**Eg:** Primary map using TPS and secondary map using manifold pressure). 
+## Secondary Fuel Table
 
-This mode is often used on engines with Individual Throttle Bodies (ITBs) to allow TPS and MAP based tables to be combined.
+From **Tuning**, select **Second fuel Table**. The secondary table can use its own RPM and load bins and its own **Load source**. **Off** leaves the primary table in use.
 
-The final fuel value is derived from treating both values (Primary and Secondary) as percentages and multiplying them together. 
+![Secondary Fuel Table in TunerStudio](/img/tuning/2nd_fuel_table.png){.align-center width=450}
 
-#### Example 1
-* **Primary Fuel table value:** 75
-* **Secondary fuel table value:** 100
-* **Final value:** 75 
+### Blended modes
 
-#### Example 2
-* **Primary Fuel table value:** 80
-* **Secondary fuel table value:** 150
-* **Final value:** 120
+- **Multiplied %** treats the secondary value as a percentage of the primary value. A secondary value of 100 leaves the primary value as-is. On an individual throttle body setup, for example, the primary table can use TPS and the secondary table can apply a MAP-based multiplier.
+- **Added** adds the secondary value to the primary value. A secondary value of 0 leaves the primary value as-is.
 
-#### Example 3
-* **Primary Fuel table value:** 90
-* **Secondary fuel table value:** 80
-* **Final value:** 72
+Both blended modes cap the combined VE at 255.
 
-### Added
-This is a blended fuel mode that is very similar to the above `Multipled %` mode. The only difference between the two is that instead of multiplying the values from the primary and secondary tables, the 2 are added together. 
+| Mode | Primary value | Secondary value | Combined VE |
+| --- | ---: | ---: | ---: |
+| Multiplied % | 75 | 100 | 75 |
+| Multiplied % | 80 | 150 | 120 |
+| Multiplied % | 90 | 80 | 72 |
+| Added | 75 | 10 | 85 |
 
-This is a less commonly used mode, but is an alternative in the same setups that you would use `Multiplied %`
+### Switched modes
 
-### Switched - Conditional
-Conditional switched mode will allow use of the 2nd fuel table when a certain value goes above a defined level. The available switching values are:
-
-* RPM
-* Ethanol content
-* MAP 
-* TPS
-
-Dpending on the desired outcome, this can be used to expand the resolution of the main fuel table, automatically handle alternate fuels or as an alternative ITB mode (Particularly if running boosted ITBs). 
-
-### Switched - Input based
-Input based switch mode let's you change the fuel table that is in use via an external input to the ECU. The options required are:
-
-* The (Arduino) pin that the input is connected to
-* The polarity of this input (IE Is the secondary fuel table used with the signal is high or low). For a standard ground switching input, this should be `LOW`
-* Whether to use the internal pullup on this input. For a standard ground switching input, this should be `Yes`
-
+- **Switched - Conditional** uses the secondary table when the selected variable is strictly above the configured threshold. Choose **RPM**, **MAP**, **TPS**, or **ETH%** (ethanol content). At or below the threshold, the primary table is active.
+- **Switched - Input based** uses the secondary table when the configured input matches the selected polarity. For a switch that pulls the ECU input to ground when active, select **Low** and enable the internal pull-up. Check your ECU's pinout for a suitable input.
