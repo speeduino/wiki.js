@@ -2,42 +2,40 @@
 title: Trigger Setup
 description: Setting up the RPM trigger input to work correctly with the Speeduino decoder
 published: true
-date: 2023-07-14T06:51:06.737Z
+date: 2026-12-12T11:20:51.869Z
 tags: 
 editor: markdown
 dateCreated: 2020-01-06T01:54:10.355Z
 ---
 
 # Trigger Setup
+
 ## Overview
 
-One of the most critical components of an EFI setup is the Crank Angle Sensor (CAS) and how it is used by the ECU. The Trigger settings dialog is where the trigger configuration is defined and it is vitally important to have this correct before trying to start your engine.
+From the **Settings** menu in TunerStudio, select **Trigger Setup**. These settings tell Speeduino how to interpret the crank and cam sensor signals. Check that the ECU reads a steady RPM, acquires the required sync, and reports the correct ignition timing before starting the engine.
 
-With incorrect settings, you may have issues getting sync or see erratic RPM readings.
-
-Note that many of the settings on this dialog are dependant on your configuration and it is therefore normal that some options maybe greyed out.
+Some options are greyed out depending on the selected trigger pattern and other settings.
 
 ## Trigger Settings
 
 ![Trigger settings dialog](/img/constants/triggersettings.png){.align-center width=400}
 
-- **Trigger Pattern** - The pattern used by the crank/cam sensor setup on your engine. For a full list of the supported patterns, see the [Decoders](/decoders) page
-- **Primary Base teeth** - For patterns where the number of teeth are variable (missing tooth, dual wheel etc), this number represents the number of teeth on the primary wheel. For missing tooth type wheels, this number should be the count as if there were no teeth missing.
-- **Primary trigger speed** - The speed at which the primary input spins. It is closely related to the Primary Base teeth setting and indicates whether that number of teeth passes the sensor once every crank revolution or every cam revolution.
-- **Missing teeth** - If using the missing tooth pattern, this is the size of the gap, given in 'missing teeth'. Eg 36-1 has 1 missing tooth. 60-2 has 2 missing teeth etc. The missing teeth **MUST** be all located in a single block, there cannot be multiple missing tooth gaps around the wheel.
-- **Trigger angle multiplier** - This option is used only on the [Non-360 pattern](/decoders/non-360).
-- **Trigger angle** - The angle of the crank, **After Top Dead Centre (ATDC)**, when tooth \#1 passes the sensor on the primary (crank) input. This setting is critical for Speeduino to accurately know the current crank angle. See section below ('Finding tooth \#1 and trigger angle') for further information on how to determine this value. You should be using a timing light to confirm angle is correct once calculated. Without doing this your angle may be incorrect.
+- **Trigger Pattern** selects the decoder for your crank and cam signals. See [Trigger Patterns and Decoders](/decoders) for supported patterns and their setup instructions.
+- **Primary base teeth** is the number of tooth positions on the primary wheel for decoders with a configurable tooth count. On a missing-tooth wheel, include the missing positions. For a 36-1 wheel, enter **36**.
+- **Primary trigger speed** specifies whether the primary wheel turns at crankshaft or camshaft speed. The configured tooth count applies to one revolution of that wheel.
+- **Missing teeth** is the number of consecutive missing teeth for the **Missing Tooth** decoder. Use **1** for a 36-1 wheel and **2** for a 60-2 wheel. This decoder expects one contiguous gap per wheel revolution. Patterns with multiple gaps need a compatible decoder.
+- **Trigger angle multiplier** applies to the [Non-360 Dual pattern](/decoders/non-360).
+- **Trigger Angle** sets the angle of the decoder's primary reference relative to top dead centre (TDC). For **Missing Tooth**, the reference is tooth #1, the first tooth after the gap. Use the decoder's page to identify its reference and confirm the setting with a timing light.
+- **Skip Revolutions** sets how many engine revolutions Speeduino waits during cranking before allowing normal injector and coil firing. Adjust it separately from the decoder's synchronization settings.
+- **Trigger edge** selects whether the primary input uses the rising or falling edge of the signal at the ECU. Check the decoder instructions and the board's input circuit, since the conditioner can change the signal polarity. Some decoders, including **4G63 / Miata / 3000GT** and **Chrysler NGC**, use both edges and disable this setting.
+- **Secondary trigger edge** selects the rising or falling edge on the secondary input for patterns that use it. **Poll level** uses the cam input's level at a specific crank position.
+- **Missing Tooth Secondary type** selects how the secondary signal is decoded. Available modes include **Single tooth cam**, **4-1 cam**, and **Poll level**. Choose the mode that matches the wheel and decoder.
+- **Level for 1st phase** applies to **Poll level**. The decoder samples the cam input at crank tooth #1. Set **High** or **Low** to match the signal level for the first engine phase.
+- **Trigger Filter** rejects edges that arrive too soon. The available settings are **Off**, **Weak**, **Medium**, and **Aggressive**. Stronger filtering can discard valid edges as well as noise. Use the lowest setting that gives reliable readings.
+- **Re-sync every cycle** enables periodic re-sync using the applicable reference event on supported decoders. How it affects sync depends on the selected pattern. Use the decoder's setup instructions and check the trigger log if sync drops out.
 
-- **Skip revolutions** - The number of revolutions the engine should perform before the Sync flag is set. This can help prevent false sync events when cranking. Typical values are from 0 to 2
-- **Trigger edge** - Whether the primary signal triggers on the Rising or Falling edge. 
-  - **VR Conditioners require specific setting depending on model used:**
-    - VR conditioners based on MAX9926 or LM ICs should use `RISING`. This includes Dropbear units
-    - DSC conditioners should use `FALLING`
-- **Secondary trigger edge** - Whether the secondary signal triggers on the Rising or Falling edge
-- **Missing Tooth Secondary type** - Cam mode/type also known as Secondary Trigger Pattern.
-- **Level for 1st phase** - Only active with "Poll level" cam decoder. The level of the cam trigger input will be checked at crank tooth #1 and this defines if the level is supposed to be High or Low at 1st phase of the engine.
-- **Trigger filter** - A time based software filter that will ignore crank/cam inputs if they arrive sooner than expected based on the current RPM. The more aggressive the filter, the closer to the expected time the filter will operate. Higher levels of filtering may cause true pulses to be filtered out however, so it is recommended to use the lowest setting possible
-- **Re-sync every cycle** - If set to yes, the system will look for the sync conditions every cycle rather than just counting the expected number of teeth. It is recommended that this option should be turned on, however if you have a noisy crank/cam signal you may need to turn it off as it can cause sync to drop out occassionally. Once Speeduino has full sync it will continue to run in full sequential mode unless sync loss on crack trigger occurs.
+## Finding tooth #1 and trigger angle
 
-## Finding tooth \#1 and trigger angle
-Please refer to the [Trigger Patterns and Decoders](/decoders) for the trigger that you are using
+Identify the reference tooth or edge using the instructions for your [Trigger Pattern and Decoder](/decoders). For a conventional missing-tooth wheel, tooth #1 is the first tooth to pass the sensor after the gap in the engine's normal direction of rotation. The Trigger Angle uses an ATDC convention for that reference.
+
+Verify that the timing shown by a timing light matches the commanded timing. During cranking, **Cranking advance Angle** overrides **Fixed Angle**. Use the cranking angle as the reference if you are checking timing while cranking.
