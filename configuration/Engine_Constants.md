@@ -2,55 +2,59 @@
 title: Engine Constants
 description: 
 published: true
-date: 2021-08-24T12:54:40.432Z
+date: 2026-12-12T11:06:05.084Z
 tags: 
-editor: undefined
+editor: markdown
 dateCreated: 2020-01-06T01:53:54.869Z
 ---
 
 # Engine Constants
+
 ## Overview
 
-From the Settings menu, select Constants
+From the **Settings** menu in TunerStudio, select **Engine Constants**. Set up the board, engine and injector layout before calculating Required Fuel.
 
 ![Engine constants menu](/img/TunerStudio/TS_8.png){.align-center width=300}
-
-Here you need to setup the engine constants. Fill out the fields in the bottom section before calculating the Required Fuel.
 
 ## Configuration
 
 ![Engine constants dialog](/img/constants/engine.png){.align-center width=400}
 
 ### Required Fuel Calculator
-The required fuel calculator determines the theoretical fuel injection time that would be required at 100% VE. This is determined by knowing the engine capacity, the size and number of the fuel injectors and the number of squirts that will be performed in each cycle. Increasing this figure will lead to an overall increase in the amount of fuel that is injected **at all points** of the VE map (And vice versa).
 
-> You should set all the values in the `Settings` section below before performing the `Required Fuel` calculation
+Required Fuel is the base injection time calculated for 100% volumetric efficiency (VE). Enter the engine displacement, cylinder count, injector flow rate and stoichiometric air–fuel ratio. The squirts and staging settings affect how TunerStudio scales the calculated fuel for the injection setup. Changing Required Fuel scales the base fuel calculation across the VE table.
+
+> Set the engine and injector options before calculating Required Fuel. For four-stroke sequential injection, Speeduino schedules one squirt per engine cycle. Use **2 squirts** and **Alternating** in TunerStudio when calculating Required Fuel for this setup.
 {.is-info}
 
+### Engine and fuel settings
 
-### Settings
-- **Control Algorithm:** The load source that will be used for the fuel table
-- **Squirts per Engine Cycle:** How many squirts will be performed over the duration of the engine cycle (Eg 720 degrees for a 4 stroke). most engines will not require values greater than 4. For sequential installations, this should be set to 2 with the injector staging set to 'Alternating'(Internally Speeduino will adjust the squirts to 1)
-  - Note that for 3 and 5 squirts, you must have a cam signal in addition to the crank.
-- **Injector Staging:** This configures the timing strategy used for the injectors
-  - **Alternating** (Recommended for most installs) - Injectors are timed around each cylinders TDC. The exact closing angle can be specific in the Injector Characteristics dialog.
-  - **Simultaneous** - All injectors are fired together, based on the TDC of cylinder 1.
-- **Engine stroke:** Whether the engine is 2 stroke or 4 stroke
-- **Number of cylinders:** Number of cylinders in the engine. For rotary engines, select 4.
-- **Injector Port Type:** Option isn't used by firmware. Selection currently does not matter
-- **Number of injectors:** Usually the same as number of cylinders (For port injection)
-- **Engine Type:** Whether the crank angle between firings is the same for all cylinders. If using an Odd fire engine (Eg Some V-Twins and Buick V6s), the angle for each output channel must be specific.
-- **Stoichiometric ratio:** The stoichiometric ration of the fuel being used. For flex fuel, choose the primary fuel.
-- **Injector Layout:** Specifies how the injectors are wired in
-  - **Paired:** 2 injectors are wired to each channel. The number of channels used is therefore equal to half the number of cylinders.
-  - **Semi-Sequential:** Semi-sequential: Same as paired except that injector channels are mirrored (1&4, 2&3) meaning the number of outputs used are equal to the number of cylinders. Only valid for 4 cylinders or less.
-  - **Sequential**: 1 injector per output and outputs used equals the number of cylinders. Injection is timed over full cycle. Only available for engines with 4 or fewer cylinders.
-- **Board Layout:** Specifies the input/output pin layout based on which Speeduino board you're using. For specific details of these pin mappings, see the utils.ino file
-- **MAP Sample Method:** How the MAP sensor readings will be processed:
-  - **Instantaneous:** Every reading is used as it is taken. Makes for a highly fluctuating signal, but can be useful for testing
-  - **Cycle Average:** The average sensor reading across 720 crank degrees is used. This is of Event average are the recommended options for 4 of more cylinders
-  - **Cycle Minimum:** The lowest value detected across 720 degrees is used. This is the recommended method for less than 4 cylinders or ITBs
-  - **Event Average:** Similar to Cycle Average, however performs the averaging once per ignition event rather than once per cycle. Generally offers faster response with a similar level of accuracy.
-- **MAP Sample switch point:** Instantaneous MAP sampling method is used below this RPM and the selected method is used above this RPM. Default value: 0 RPM. This can be used to improve low RPM thorttle response, by using instantaneous MAP sample method around idle RPM for fastest MAP response and then switch to other methods at higher RPM to get rid of the MAP noise that instantaneous mode can have.
-    
-The Oddfire angles should only be used on oddfire engines (Primarily some specifica V6s)
+- **Control Algorithm** selects the load source for the fuel table.
+- **Squirts per Engine Cycle** sets the requested number of injection events per cycle. A four-stroke cycle is 720° and a two-stroke cycle is 360°.
+- **Injector Staging** selects **Simultaneous** or **Alternating** scheduling for non-sequential injection. In sequential mode it still affects the Required Fuel calculation.
+- **Engine stroke** selects two-stroke or four-stroke operation.
+- **Number of cylinders** sets the engine's cylinder count.
+- **Injector Port Type** selects whether fuel is injected at the individual ports or at the throttle body. This affects which fueling configurations are available, including staged injection on engines with more than four cylinders.
+- **Number of injectors** sets the number of primary injectors. In a typical port-injected setup, enter one per cylinder.
+- **Engine Type** selects **Even fire** when firing events are equally spaced and **Odd fire** when they are unevenly spaced. For odd-fire engines, enter the angles for the applicable outputs under **Oddfire Angles**. This dialog provides angles for channels 2 through 4.
+- **Stoichiometric ratio** sets the stoichiometric air–fuel ratio for the fuel. For flex fuel, use the primary fuel.
+
+### Board and injector layout
+
+- **Board Layout** selects the default I/O mapping for your Speeduino board. Check the board's pinout before selecting it. The firmware mappings are in [pinMapping.cpp](https://github.com/speeduino/speeduino/blob/master/speeduino/src/pins/pinMapping.cpp).
+- **Injector Layout** selects how injection is scheduled.
+  - **Paired** uses shared outputs for injectors grouped by the wiring.
+  - **Semi-Sequential** can drive injectors on separate channels in timed groups. Firmware supports 4, 5, 6 or 8 cylinders in this mode, subject to the injector setup and available outputs.
+  - **Sequential** uses one injector output per cylinder and requires a trigger pattern that can identify engine phase. The number of available injector channels depends on the firmware build. Speeduino falls back to **Paired** if the build has fewer injector channels than cylinders.
+- **Injector Pairing** selects **1+3 & 2+4** or **1+4 & 2+3** on a four-cylinder setup. Match the pairing to the firing order and output wiring. The setting also applies if four-cylinder sequential injection temporarily runs semi-sequential during partial sync.
+
+### MAP sampling
+
+| Method | How Speeduino updates the MAP reading |
+| --- | --- |
+| **Instantaneous** | Uses the latest filtered reading. |
+| **Cycle Average** | Averages readings over two crankshaft revolutions. |
+| **Cycle Minimum** | Uses the lowest reading over two crankshaft revolutions. |
+| **Event Average** | Averages readings between ignition events. |
+
+**MAP Sample switch point** uses instantaneous sampling at or below the selected RPM. Above that RPM, the chosen sampling method can run once its conditions are met. The default is **0 RPM**.
