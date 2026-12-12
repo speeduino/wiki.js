@@ -2,9 +2,9 @@
 title: Configuration Index
 description: Listing of all dialog configuration help pages
 published: true
-date: 2022-04-07T14:44:51.734Z
+date: 2026-12-12T10:54:31.815Z
 tags: 
-editor: undefined
+editor: markdown
 dateCreated: 2020-01-06T01:37:02.999Z
 ---
 
@@ -25,6 +25,7 @@ dateCreated: 2020-01-06T01:37:02.999Z
     -   [Engine Protection](/configuration/Engine_Protection)
     -   [Flex Fuel](/configuration/Flex_Fuel)
     -   [Staged Injection](/configuration/Staged_Injection)
+    -   [Fuel Temp Correction](/en/configuration/Fuel_Temp_Correction)
 -   **Spark Menu**
     -   [Spark Settings](/configuration/Spark_Settings "wikilink")
     -   [Dwell](/configuration/Dwell "wikilink")
@@ -44,10 +45,13 @@ dateCreated: 2020-01-06T01:37:02.999Z
     -   [Boost Control](/configuration/Boost_Control "wikilink")
     -   [Nitrous Control](/configuration/Nitrous_Control)
     -   [VSS and Gear Detection](/configuration/VSS)
-    -   [Tacho](/configuration/Tacho "wikilink")
+    -   [Air Conditioning Control](/en/configuration/Air_Conditioning_Control)
+    -   [Fuel and Oil Pressure](/en/configuration/Fuel_Oil_Pressure)
     -   [Variable Valve Timing (VVT)](/configuration/VVT)
+    -   [Water/Methanol Injection (WMI)](/en/configuration/WMI_Control)
+    -   [Tacho Output](/en/configuration/Tacho)
     -   [Secondary Serial Interface](/en/Secondary_Serial_IO_interface "wikilink")
-    -   [CanBus Support](/en/CanBus_Support2)   
+    -   [CanBus Support](/en/CanBus_Support2)
     -   [Auxilary IO configuration](/configuration/Auxillary_IO_Configuration)
 -   **Datalogging Menu**
     -   [SD logging](/SD_logging)
